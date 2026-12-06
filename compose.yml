@@ -1,17 +1,36 @@
+
 ---
 services:
-    mysqldb:
-      container_name: mysqldb
-      image: shaikmustafa77/hussian:db
-      ports:
-        - "3306:3306"
+  mysqldb:
+    image: ruthikrampalli/phpapp:db
+    deploy:
+      replicas: 1
+    ports:
+      - "3306:3306"
+    networks:
+      - mynetwork
+    environment:
+      MYSQL_ROOT_PASSWORD: /run/secrets/mysql_root_password
+    secrets:
+      - mysql_root_password
 
-    application:
-      container_name: mycont
-      image: shaikmustafa77/hussian:app
+
+  application:
+      image: ruthikrampalli/phpapp:app
+      deploy:
+         replicas: 2
       ports:
-        - "1212:80"
+        - "1234:80"
       depends_on:
         - mysqldb
-      
-    
+      networks:
+        - mynetwork
+
+
+networks:
+  mynetwork:
+    driver: overlay
+
+secrets:
+  mysql_root_password:
+    external: true
